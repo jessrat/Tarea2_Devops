@@ -1,0 +1,42 @@
+name: CI Pipeline Catalogo Documentos
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del codigo fuente
+        uses: actions/checkout@v4
+
+      - name: Validar configuracion Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml config
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias y ejecutar pruebas automatizadas
+        working-directory: ./api
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r src/requirements.txt
+          pytest tests/test_app.py -v
+
+      - name: Construir imagenes Docker (Build)
+        run: |
+          docker build -t catalogo-api:ci ./api
+          docker build -t catalogo-frontend:ci -f ./frontend/Dockerfile .
+
+      - name: Despliegue simulado (Deploy)
+        run: |
+          echo "Despliegue simulado completado con exito."
+          echo "Comando de ejecucion local: docker compose up -d --build"

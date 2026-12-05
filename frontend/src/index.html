@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalogo de Documentos Internos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background-color: #f4f6f8;
+            color: #1f2328;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #ffffff;
+            padding: 1.5rem 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        h1 {
+            color: #1b365d;
+            margin-bottom: 0.5rem;
+        }
+        .status-box {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+            background-color: #e6f4ea;
+            color: #137333;
+        }
+        .status-error {
+            background-color: #fce8e6;
+            color: #c5221f;
+        }
+        .controls {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+        select, button {
+            padding: 0.5rem 0.75rem;
+            font-size: 1rem;
+            border-radius: 4px;
+            border: 1px solid #d0d7de;
+        }
+        button {
+            background-color: #1b365d;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        button:hover {
+            background-color: #2e5b88;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid #d0d7de;
+        }
+        th {
+            background-color: #1b365d;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Catalogo de Documentos Internos</h1>
+        <p>Unidad Administrativa - Consulta centralizada de documentos vigentes</p>
+
+        <div id="estado-servicio" class="status-box">Comprobando estado del servicio API...</div>
+
+        <div class="controls">
+            <label for="filtro-categoria"><strong>Filtrar por categoria:</strong></label>
+            <select id="filtro-categoria">
+                <option value="">Todas las categorias</option>
+                <option value="Normativa">Normativa</option>
+                <option value="Finanzas">Finanzas</option>
+                <option value="Tecnologia">Tecnologia</option>
+                <option value="Recursos Humanos">Recursos Humanos</option>
+            </select>
+            <button onclick="cargarDocumentos()">Consultar</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Codigo</th>
+                    <th>Titulo del Documento</th>
+                    <th>Categoria</th>
+                    <th>Version</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-documentos">
+                <tr><td colspan="6">Cargando documentos...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        async function verificarSalud() {
+            const box = document.getElementById("estado-servicio");
+            try {
+                const res = await fetch("/health");
+                if (!res.ok) throw new Error("Error HTTP " + res.status);
+                const data = await res.json();
+                box.className = "status-box";
+                box.textContent = "Estado del servicio API: ACTIVO (" + data.status.toUpperCase() + ") - Entorno: " + data.entorno;
+            } catch (err) {
+                box.className = "status-box status-error";
+                box.textContent = "Estado del servicio API: NO DISPONIBLE (" + err.message + ")";
+            }
+        }
+
+        async function cargarDocumentos() {
+            const categoria = document.getElementById("filtro-categoria").value;
+            const tbody = document.getElementById("tabla-documentos");
+            const url = categoria ? "/api/documentos?categoria=" + encodeURIComponent(categoria) : "/api/documentos";
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("Error al obtener documentos");
+                const docs = await res.json();
+
+                if (docs.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6">No existen documentos para la categoria seleccionada.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = docs.map(doc => `
+                    <tr>
+                        <td>${doc.id}</td>
+                        <td>${doc.codigo}</td>
+                        <td>${doc.titulo}</td>
+                        <td>${doc.categoria}</td>
+                        <td>${doc.version}</td>
+                        <td>${doc.vigente ? "Vigente" : "Obsoleto"}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6">Error de comunicacion con la API: ${err.message}</td></tr>`;
+            }
+        }
+
+        verificarSalud();
+        cargarDocumentos();
+    </script>
+</body>
+</html>

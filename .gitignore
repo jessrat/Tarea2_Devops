@@ -1,0 +1,14 @@
+# Archivo de variables de entorno reales (no versionar)
+.env
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+
+# Archivos de sistema y editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,46 @@
+services:
+  # Servicio backend API en Python Flask (puerto interno 5000, sin exposicion directa al host)
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: catalogo-api
+    environment:
+      - APP_ENV=${APP_ENV}
+      - API_PORT=${API_PORT}
+      - API_SECRET_KEY=${API_SECRET_KEY}
+    networks:
+      - red_interna
+    # Verificacion periodica de disponibilidad de la API
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+  # Servicio frontend en Nginx (unico punto de acceso publico en puerto 8080)
+  frontend:
+    build:
+      context: .
+      dockerfile: ./frontend/Dockerfile
+    container_name: catalogo-frontend
+    ports:
+      - "8080:80"
+    # Espera a que el servicio api supere su healthcheck antes de iniciar
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - red_interna
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+# Red privada de Docker Compose para comunicacion interna por nombre de servicio
+networks:
+  red_interna:
+    driver: bridge
