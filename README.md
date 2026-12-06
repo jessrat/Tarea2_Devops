@@ -1,4 +1,4 @@
-# Proyecto DevOps - Catalogo de Documentos Internos (Unidad 2)
+# DevOps Tarea2 - Catalogo de Documentos Internos (Unidad 2)
 
 Solucion web local reproducible compuesta por una interfaz web (`frontend` en Nginx) y una API REST (`api` en Python Flask), integrada mediante Docker Compose y automatizada con GitHub Actions.
 
@@ -31,7 +31,7 @@ s6-proyecto-devops/
 
 ## Requisitos Previos
 
-- Docker Desktop instalado y en ejecucion (con Docker Compose habilitado).
+- Docker Desktop instalado y en ejecución (con Docker Compose habilitado).
 - Git instalado.
 - Navegador web.
 
