@@ -9,7 +9,7 @@ from app import app
 def test_health_endpoint():
     cliente = app.test_client()
     respuesta = cliente.get("/health")
-    assert respuesta.status_code == 404
+    assert respuesta.status_code == 200
     datos = respuesta.get_json()
     assert datos["status"] == "ok"
 
